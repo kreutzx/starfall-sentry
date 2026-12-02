@@ -28,12 +28,18 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+function handIn(): void {
+  // Copy the playable game and its screenshots into the output dir,
+  // then describe the whole hand-in with the vendored library.
+  mkdirSync(out, { recursive: true });
+  cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+  mkdirSync(join(out, 'screenshots'), { recursive: true });
+  if (existsSync(join(here, 'screenshots'))) {
+    cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+  }
+
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log('STARFALL SENTRY handed in: game/ + screenshots/ + dossier.json ->', out);
 }
 
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-console.log('STARFALL SENTRY handed in: game/ + screenshots/ + dossier.json ->', out);
+handIn();
